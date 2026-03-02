@@ -1,0 +1,40 @@
+# Warren Personal Auth Gateway
+# Unified authentication for personal cloud apps
+
+app = "warren-auth-gateway"
+primary_region = "nrt"           # Tokyo (Asia-first)
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"    # $0 when idle
+  auto_start_machines = true     # Wake on request (1-3s cold start)
+  min_machines_running = 0       # Personal use, no always-on needed
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 25
+    hard_limit = 35
+
+[checks]
+  [checks.health]
+    type = "http"
+    port = 8080
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[mounts]
+  source = "auth_data"
+  destination = "/app/data"
